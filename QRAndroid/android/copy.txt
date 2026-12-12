@@ -1,0 +1,118 @@
+:: 1. Создаем нужную структуру папок внутри android-build
+mkdir C:\QtProjects\build-android-oss\android-build\libs\arm64-v8a
+
+:: 2. Копируем скомпилированную библиотеку в эту папку
+copy C:\QtProjects\build-android-oss\libVoiceQRReader_arm64-v8a.so C:\QtProjects\build-android-oss\android-build\libs\arm64-v8a\
+
+:: 3. Запускаем упаковку APK
+C:\Qt\5.15.2-android-oss\bin\androiddeployqt.exe --input android-VoiceQRReader-deployment-settings.json --output C:\QtProjects\build-android-oss\android-build --android-platform android-30 --jdk C:\Java\jdk-11 --android-sdk C:\Android\Sdk --ndk C:\Android\Sdk\ndk\21.4.7075529
+
+
+C:\Android\Sdk\platform-tools\adb.exe uninstall com.example.voiceqr
+C:\Android\Sdk\platform-tools\adb.exe install C:\QtProjects\build-android-oss\android-build\build\outputs\apk\debug\android-build-debug.apk
+
+cmd
+2. Запустите слежение за ошибками:
+Выполните эту команду (она будет показывать только критические ошибки Qt и Android):
+
+C:\Android\Sdk\platform-tools\adb.exe logcat -c
+C:\Android\Sdk\platform-tools\adb.exe logcat -s Qt JAVA AndroidRuntime FATAL *:E
+
+
+
+cd C:\QtProjects\build-android-oss
+
+:: 1. Создаем ПРАВИЛЬНЫЙ JSON файл с явным списком библиотек
+echo { > android-VoiceQRReader-deployment-settings.json
+echo    "description": "Manual deployment settings.", >> android-VoiceQRReader-deployment-settings.json
+echo    "qt": "C:/Qt/5.15.2-android-oss", >> android-VoiceQRReader-deployment-settings.json
+echo    "sdk": "C:/Android/Sdk", >> android-VoiceQRReader-deployment-settings.json
+echo    "ndk": "C:/Android/Sdk/ndk/21.4.7075529", >> android-VoiceQRReader-deployment-settings.json
+echo    "architectures": { "arm64-v8a": "aarch64-linux-android" }, >> android-VoiceQRReader-deployment-settings.json
+echo    "android-package-source-directory": "C:/QtProjects/QRAndroid/android", >> android-VoiceQRReader-deployment-settings.json
+echo    "application-binary": "VoiceQRReader", >> android-VoiceQRReader-deployment-settings.json
+echo    "qt-libraries": [ >> android-VoiceQRReader-deployment-settings.json
+echo        "libQt5Core_arm64-v8a.so", >> android-VoiceQRReader-deployment-settings.json
+echo        "libQt5Gui_arm64-v8a.so", >> android-VoiceQRReader-deployment-settings.json
+echo        "libQt5Widgets_arm64-v8a.so", >> android-VoiceQRReader-deployment-settings.json
+echo        "libQt5TextToSpeech_arm64-v8a.so", >> android-VoiceQRReader-deployment-settings.json
+echo        "libQt5AndroidExtras_arm64-v8a.so", >> android-VoiceQRReader-deployment-settings.json
+echo        "libplugins_platforms_qtforandroid_arm64-v8a.so" >> android-VoiceQRReader-deployment-settings.json
+echo    ] >> android-VoiceQRReader-deployment-settings.json
+echo } >> android-VoiceQRReader-deployment-settings.json
+
+:: 2. Создаем ПРАВИЛЬНЫЙ AndroidManifest.xml в исходной папке (с маркером для androiddeployqt)
+echo ^<?xml version="1.0"?^> > C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo ^<manifest package="com.example.voiceqr" xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="1.0" android:versionCode="1" android:installLocation="auto"^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<uses-permission android:name="android.permission.INTERNET"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^<application android:hardwareAccelerated="true" android:name="org.qtproject.qt5.android.bindings.QtApplication" android:label="Voice QR Reader" android:icon="@drawable/icon"^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo         ^<activity android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density" android:name="org.qtproject.qt5.android.bindings.QtActivity" android:label="Voice QR Reader" android:screenOrientation="unspecified" android:launchMode="singleTop" android:exported="true"^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<intent-filter^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo                 ^<action android:name="android.intent.action.MAIN"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo                 ^<category android:name="android.intent.category.LAUNCHER"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^</intent-filter^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.lib_name" android:value="VoiceQRReader"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.load_local_libs" android:value="-- %%INSERT_LOCAL_LIBS%% --"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.use_local_qt_libs" android:value="1"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.libs_prefix" android:value="/data/local/tmp/qt/"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.load_local_jars" android:value="-- %%INSERT_LOCAL_JARS%% --"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo             ^<meta-data android:name="android.app.static_init_classes" android:value="-- %%INSERT_INIT_CLASSES%% --"/^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo         ^</activity^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo     ^</application^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+echo ^</manifest^> >> C:\QtProjects\QRAndroid\android\AndroidManifest.xml
+
+:: 3. Полная очистка старой сборки
+rmdir /s /q android-build
+
+:: 4. Создание структуры и копирование библиотек (чтобы androiddeployqt не упал)
+mkdir android-build\libs\arm64-v8a
+copy libVoiceQRReader_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\lib\libQt5Core_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\lib\libQt5Gui_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\lib\libQt5Widgets_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\lib\libQt5TextToSpeech_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\lib\libQt5AndroidExtras_arm64-v8a.so android-build\libs\arm64-v8a\
+copy C:\Qt\5.15.2-android-oss\plugins\platforms\libplugins_platforms_qtforandroid_arm64-v8a.so android-build\libs\arm64-v8a\
+
+:: 5. ЗАПУСК androiddeployqt (теперь он ТОЧНО заменит маркер на список из qt-libraries)
+C:\Qt\5.15.2-android-oss\bin\androiddeployqt.exe --input C:\QtProjects\build-android-oss\android-VoiceQRReader-deployment-settings.json --output C:\QtProjects\build-android-oss\android-build --android-platform android-30 --jdk C:\Java\jdk-11 --android-sdk C:\Android\Sdk --ndk C:\Android\Sdk\ndk\21.4.7075529
+
+:: 6. Сборка и установка
+cd android-build
+gradlew.bat assembleDebug
+C:\Android\Sdk\platform-tools\adb.exe uninstall com.example.voiceqr
+C:\Android\Sdk\platform-tools\adb.exe install C:\QtProjects\build-android-oss\android-build\build\outputs\apk\debug\android-build-debug.apk
+
+
+
+
+
+Компиляция от DeepSeek
+
+cmd
+rmdir /s /q C:\QtProjects\build-QRAndroid-Android
+
+mkdir C:\QtProjects\build-QRAndroid-Android
+cd C:\QtProjects\build-QRAndroid-Android
+C:\Qt-Build-6.10\install\android_arm64_v8a\bin\qt-cmake C:\QtProjects\QRAndroid -G Ninja -DQT_HOST_PATH=C:\Qt-Build-6.10\install\host -DANDROID_SDK_ROOT=C:\Android\Sdk -DANDROID_NDK_ROOT=C:\Android\Sdk\ndk\28.2.13676358 -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-35 -DQT_CHAINLOAD_TOOLCHAIN_FILE=C:/Android/Sdk/ndk/28.2.13676358/build/cmake/android.toolchain.cmake -DCMAKE_BUILD_TYPE=Debug
+cmake --build . --parallel 2
+
+cd C:\QtProjects\build-QRAndroid-Android
+cmake --build . --parallel 2
+
+Появится в папке
+C:\QtProjects\build-QRAndroid-Android\android-build\build\outputs\apk\debug\android-build-debug.apk
+
+Проверьте, что устройство видно:
+
+cmd
+C:\Android\Sdk\platform-tools\adb.exe devices
+
+C:\Android\Sdk\platform-tools\adb.exe uninstall com.example.voiceqr
+
+C:\Android\Sdk\platform-tools\adb.exe install -r C:\QtProjects\build-QRAndroid-Android\android-build\build\outputs\apk\debug\android-build-debug.apk
+

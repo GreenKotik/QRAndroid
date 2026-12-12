@@ -1,0 +1,46 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" 
+          package="com.example.voiceqr" 
+          android:versionName="1.0" 
+          android:versionCode="1" 
+          android:installLocation="auto">
+    
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    
+    <supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/>
+    
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    
+    <application android:hardwareAccelerated="true" 
+                 android:name="org.qtproject.qt.android.bindings.QtApplication" 
+                 android:label="Voice QR Reader" 
+                 android:icon="@drawable/icon" 
+                 android:extractNativeLibs="true">
+                 
+        <activity android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density" 
+                  android:name="org.qtproject.qt.android.bindings.QtActivity" 
+                  android:label="Voice QR Reader" 
+                  android:screenOrientation="unspecified" 
+                  android:launchMode="singleTop" 
+                  android:exported="true">
+            
+            <!-- Стандартный фильтр для запуска приложения с иконки -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- === ДОБАВЛЕНО: Фильтр для перехвата ссылок voiceqr:// === -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="voiceqr" />
+            </intent-filter>
+            <!-- ======================================================== -->
+
+            <meta-data android:name="android.app.lib_name" android:value="VoiceQRReader"/>
+        </activity>
+    </application>
+</manifest>
